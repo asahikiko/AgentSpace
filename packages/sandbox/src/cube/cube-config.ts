@@ -62,12 +62,20 @@ export function resolveSandboxProvider(options: SandboxConnectOptions): SandboxP
     );
   }
 
+  if (provider === "trusted-local") {
+    return "trusted-local";
+  }
+
+  if (provider === "isolated-container") {
+    return "isolated-container";
+  }
+
   if (provider === "local" || provider === "cube") {
     return provider;
   }
 
   throw new Error(
-    `Unsupported sandbox provider "${rawValue}". Use "local" or "cube" via ${SANDBOX_PROVIDER_ENV} or ${LEGACY_SANDBOX_PROVIDER_ENV}.`,
+    `Unsupported sandbox provider "${rawValue}". Use "trusted-local", "isolated-container", or "cube" via ${SANDBOX_PROVIDER_ENV} or ${LEGACY_SANDBOX_PROVIDER_ENV}.`,
   );
 }
 

@@ -47,7 +47,7 @@ export interface FileEntry {
   modifiedAt: string;
 }
 
-export type SandboxProvider = "local" | "cube";
+export type SandboxProvider = "local" | "trusted-local" | "isolated-container" | "cube";
 
 export interface SandboxConnectOptions {
   runtimeId: string;
@@ -55,6 +55,7 @@ export interface SandboxConnectOptions {
   provider?: SandboxProvider;
   env?: NodeJS.ProcessEnv;
   policy?: SandboxPolicy;
+  containerRuntimeAdapter?: unknown;
 }
 
 export const SANDBOX_TASK_TIMEOUT_ENV = "AGENT_SPACE_TASK_TIMEOUT_MS";

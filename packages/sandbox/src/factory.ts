@@ -2,6 +2,7 @@ import type { Sandbox } from "./interface.ts";
 import type { SandboxConnectOptions } from "./types.ts";
 import { resolveSandboxProvider } from "./cube/cube-config.ts";
 import { CubeSandbox } from "./cube/cube-sandbox.ts";
+import { IsolatedContainerSandbox } from "./container/isolated-container-sandbox.ts";
 import { LocalSandbox } from "./local/local-sandbox.ts";
 
 export async function connectSandbox(options: SandboxConnectOptions): Promise<Sandbox> {
@@ -9,6 +10,9 @@ export async function connectSandbox(options: SandboxConnectOptions): Promise<Sa
 
   if (provider === "cube") {
     return CubeSandbox.connect(options);
+  }
+  if (provider === "isolated-container") {
+    return IsolatedContainerSandbox.connect(options);
   }
 
   return new LocalSandbox(options.workDir, options.runtimeId, options.policy);

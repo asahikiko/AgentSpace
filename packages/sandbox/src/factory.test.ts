@@ -13,6 +13,8 @@ import {
   LEGACY_SANDBOX_PROVIDER_ENV,
 } from "./cube/cube-config.ts";
 import { LocalSandbox } from "./local/local-sandbox.ts";
+import { IsolatedContainerSandbox } from "./container/isolated-container-sandbox.ts";
+import type { ContainerHandle, ContainerInspection, ContainerRuntimeAdapter, ContainerRuntimeStatus, ContainerSandboxSpec } from "./container/container-runtime.ts";
 
 test("connectSandbox defaults to the local provider", async () => {
   const workDir = await mkdtemp(join(tmpdir(), "agent-space-sandbox-local-"));
@@ -26,6 +28,60 @@ test("connectSandbox defaults to the local provider", async () => {
 
     assert.ok(sandbox instanceof LocalSandbox);
     assert.equal(sandbox.status, "active");
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
+});
+
+test("connectSandbox maps trusted-local to LocalSandbox", async () => {
+  const workDir = await mkdtemp(join(tmpdir(), "agent-space-sandbox-trusted-local-"));
+
+  try {
+    const sandbox = await connectSandbox({
+      runtimeId: "runtime-trusted-local",
+      workDir,
+      provider: "trusted-local",
+      env: {},
+    });
+
+    assert.ok(sandbox instanceof LocalSandbox);
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
+});
+
+test("connectSandbox provisions an isolated container sandbox when selected", async () => {
+  const workDir = await mkdtemp(join(tmpdir(), "agent-space-sandbox-isolated-container-"));
+  const adapter: ContainerRuntimeAdapter = {
+    async detect(): Promise<ContainerRuntimeStatus> {
+      return { available: true, runtime: "podman", rootless: true };
+    },
+    async create(spec: ContainerSandboxSpec): Promise<ContainerHandle> {
+      return { id: "container-id", name: spec.name, workDir: spec.config.containerWorkDir };
+    },
+    async exec() {
+      return { stdout: "", stderr: "", exitCode: 0, durationMs: 1, timedOut: false };
+    },
+    async stop() {},
+    async destroy() {},
+    async inspect(): Promise<ContainerInspection> {
+      return { id: "container-id", state: "running", image: "test" };
+    },
+  };
+
+  try {
+    const sandbox = await connectSandbox({
+      runtimeId: "runtime-isolated-container",
+      workDir,
+      provider: "isolated-container",
+      env: {
+        AGENT_SPACE_CONTAINER_IMAGE: "node:24-bookworm-slim",
+        AGENT_SPACE_CONTAINER_ALLOW_UNPINNED_IMAGE: "true",
+      },
+      containerRuntimeAdapter: adapter,
+    });
+
+    assert.ok(sandbox instanceof IsolatedContainerSandbox);
   } finally {
     await rm(workDir, { recursive: true, force: true });
   }

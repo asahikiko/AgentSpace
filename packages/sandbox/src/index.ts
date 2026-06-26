@@ -66,3 +66,30 @@ export type {
 } from "./cube/cube-client.ts";
 export { CubeSandbox } from "./cube/cube-sandbox.ts";
 export { LocalSandbox } from "./local/local-sandbox.ts";
+export { IsolatedContainerSandbox } from "./container/isolated-container-sandbox.ts";
+export {
+  CONTAINER_ALLOW_UNPINNED_IMAGE_ENV,
+  CONTAINER_CPUS_ENV,
+  CONTAINER_IMAGE_ENV,
+  CONTAINER_LABEL_PREFIX,
+  CONTAINER_MEMORY_BYTES_ENV,
+  CONTAINER_NETWORK_MODE_ENV,
+  CONTAINER_PIDS_LIMIT_ENV,
+  CONTAINER_RUNTIME_ENV,
+  CONTAINER_TMPFS_BYTES_ENV,
+  CONTAINER_WORKDIR_ENV,
+  isPinnedImageReference,
+  resolveIsolatedContainerSandboxConfig,
+} from "./container/container-config.ts";
+export type {
+  ContainerRuntimeName,
+  IsolatedContainerSandboxConfig,
+} from "./container/container-config.ts";
+export { CliContainerRuntimeAdapter } from "./container/container-runtime.ts";
+export type {
+  ContainerHandle,
+  ContainerInspection,
+  ContainerRuntimeAdapter,
+  ContainerRuntimeStatus,
+  ContainerSandboxSpec,
+} from "./container/container-runtime.ts";
